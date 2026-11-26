@@ -258,3 +258,55 @@ async def test_openrouter_failures_fall_back_to_heuristic(monkeypatch, responder
     claim = await llm.extract_claim("Estão dizendo que a barragem de Tapacurá rompeu. Saiam de casa.")
     assert claim.topic == "chuva_enchente"  # heurística assumiu
     assert claim.claim.startswith("Estão dizendo")
+
+
+# ------------------------------------------------------------------ áudio sob demanda (/fala)
+
+class _TTSSettings:
+    tts_enabled = True
+    app_secret = "segredo-de-teste"
+    tts_voice = "pt-BR-FranciscaNeural"
+
+
+def test_fala_rejects_unsigned_text():
+    assert client.get("/fala", params={"t": "olá", "s": "errada"}).status_code == 403
+
+
+def test_fala_serves_signed_audio_with_cache_headers(monkeypatch):
+    from app import main
+    from app.services import tts
+
+    monkeypatch.setattr(tts, "settings", _TTSSettings())
+    monkeypatch.setattr(main, "settings", _TTSSettings())
+
+    async def fake_mp3(text):
+        return b"ID3fake-mp3"
+
+    monkeypatch.setattr(tts, "synthesize_mp3", fake_mp3)
+    url = tts.audio_url("Resultado: Falso. A barragem não rompeu.")
+    assert url.startswith("/fala?t=")
+    resp = client.get(url)
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "audio/mpeg"
+    assert "s-maxage" in resp.headers["cache-control"]
+    assert resp.content == b"ID3fake-mp3"
+    # Texto adulterado com a assinatura antiga é recusado.
+    assert client.get(url.replace("rompeu", "explodiu")).status_code == 403
+
+
+def test_fala_returns_503_when_tts_fails(monkeypatch):
+    from app import main
+    from app.services import tts
+
+    monkeypatch.setattr(tts, "settings", _TTSSettings())
+    monkeypatch.setattr(main, "settings", _TTSSettings())
+
+    async def broken(text):
+        return None
+
+    monkeypatch.setattr(tts, "synthesize_mp3", broken)
+    assert client.get(tts.audio_url("teste")).status_code == 503
+
+
+def test_upload_limit_is_exposed_to_browser():
+    assert 'data-max-mb="' in client.get("/").text

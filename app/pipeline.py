@@ -98,10 +98,19 @@ async def check(text: str = "", upload: Upload | None = None, today: date | None
         if cached:
             return cached
 
+    # Atualiza os feeds RSS (se vencidos) enquanto o LLM trabalha: não soma tempo de espera.
+    # Feito aqui, e não numa tarefa de fundo, porque em servidores serverless (Vercel)
+    # tarefas de fundo ficam congeladas entre requisições.
+    index = get_index()
+    feeds_task = asyncio.create_task(index.refresh_feeds())
+
     full_text, kind, transcript, notes = await _to_text(text, upload)
     claim = await llm.extract_claim(full_text)
+    try:
+        await asyncio.wait_for(feeds_task, timeout=3)
+    except Exception:  # noqa: BLE001 - feeds são opcionais
+        log.info("Feeds RSS não atualizados a tempo; seguindo sem eles.")
 
-    index = get_index()  # os feeds RSS são atualizados em segundo plano (ver main.py)
     query_text = " ".join([claim.claim, *claim.queries, claim.original_text[:500]])
     fc_sources, local_sources = await asyncio.gather(
         factcheck.search_claims(claim.queries),
@@ -127,7 +136,7 @@ async def check(text: str = "", upload: Upload | None = None, today: date | None
         input_kind=kind,
         notes=notes,
     )
-    result.audio_url = await tts.synthesize(result.spoken_text)
+    result.audio_url = tts.audio_url(result.spoken_text)  # gerado só quando a pessoa der play
 
     try:
         storage.log_rumor(result)

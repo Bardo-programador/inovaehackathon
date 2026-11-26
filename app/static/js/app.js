@@ -63,7 +63,19 @@
       audio.addEventListener("play", function () { tocando = true; atualizarBotao(); });
       audio.addEventListener("pause", function () { tocando = false; atualizarBotao(); });
       audio.addEventListener("ended", function () { tocando = false; atualizarBotao(); anunciar("Áudio terminou."); });
-      audio.addEventListener("error", function () { anunciar("Não foi possível carregar o áudio. A resposta está escrita acima."); });
+      audio.addEventListener("error", function () {
+        // O servidor não conseguiu gerar o áudio: usa a voz do navegador, se houver.
+        var queriaTocar = tocando || audio.dataset.pedido === "1";
+        tocando = false;
+        audio = null;
+        if (VOZ_NAVEGADOR) {
+          if (queriaTocar) falarNavegador(true);
+          else atualizarBotao();
+        } else {
+          atualizarBotao();
+          anunciar("Não foi possível carregar o áudio. A resposta está escrita acima.");
+        }
+      });
     }
 
     function falarNavegador(doComeco) {
@@ -83,6 +95,7 @@
     function tocar(doComeco) {
       if (audio) {
         if (doComeco) audio.currentTime = 0;
+        audio.dataset.pedido = "1";
         var p = audio.play();
         if (p && p.catch) p.catch(function () { anunciar("Toque em Ouvir para escutar a resposta."); });
       } else {
@@ -179,8 +192,28 @@
       });
   }
 
+  var campoArquivo = document.getElementById("arquivo");
+
+  // Avisa antes de enviar se o arquivo passa do limite (a hospedagem recusaria sem explicar).
+  function arquivoGrandeDemais() {
+    if (!campoArquivo || !campoArquivo.files || !campoArquivo.files[0]) return false;
+    var limiteMb = parseFloat(campoArquivo.getAttribute("data-max-mb") || "0");
+    if (!limiteMb || campoArquivo.files[0].size <= limiteMb * 1024 * 1024) return false;
+    campoArquivo.setAttribute("aria-invalid", "true");
+    estadoEnvio.textContent = "O arquivo é muito grande. O limite é " + limiteMb + " MB. Escolha um arquivo menor ou escreva a mensagem.";
+    campoArquivo.focus();
+    return true;
+  }
+  if (campoArquivo) {
+    campoArquivo.addEventListener("change", function () {
+      campoArquivo.removeAttribute("aria-invalid");
+      estadoEnvio.textContent = "";
+    });
+  }
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
+    if (!gravacao && arquivoGrandeDemais()) return;
     enviar();
   });
 

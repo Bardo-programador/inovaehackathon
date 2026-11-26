@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -23,6 +24,9 @@ def _load_dotenv(path: Path) -> None:
 
 
 _load_dotenv(PROJECT_DIR / ".env")
+
+
+IS_VERCEL = bool(os.getenv("VERCEL"))
 
 
 def _flag(name: str, default: bool = False) -> bool:
@@ -59,10 +63,20 @@ class Settings:
     tts_enabled: bool = field(default_factory=lambda: _flag("TTS_ENABLED", True))
     # Modo demo: reaproveita respostas já calculadas (cache) antes de chamar APIs.
     demo_mode: bool = field(default_factory=lambda: _flag("DEMO_MODE", False))
+    # Na Vercel só /tmp é gravável (e é temporário: radar e cache somem entre instâncias).
     data_dir: Path = field(
-        default_factory=lambda: Path(os.getenv("DATA_DIR", str(PROJECT_DIR / "var")))
+        default_factory=lambda: Path(
+            os.getenv("DATA_DIR", "/tmp/confere" if IS_VERCEL else str(PROJECT_DIR / "var"))
+        )
     )
-    max_upload_mb: int = field(default_factory=lambda: int(os.getenv("MAX_UPLOAD_MB", "15")))
+    # A Vercel recusa requisições acima de 4,5 MB, então lá o limite padrão é 4 MB.
+    max_upload_mb: int = field(
+        default_factory=lambda: int(os.getenv("MAX_UPLOAD_MB", "4" if IS_VERCEL else "15"))
+    )
+    # Assina as URLs de áudio (/fala) para o endpoint não virar um TTS aberto.
+    app_secret: str = field(
+        default_factory=lambda: os.getenv("APP_SECRET") or secrets.token_hex(32)
+    )
 
     @property
     def db_path(self) -> Path:

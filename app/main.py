@@ -7,47 +7,29 @@ tela e podem ser avaliadas por ferramentas como o ASES. O JavaScript só melhora
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
 import logging
-from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, File, Form, Query, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import storage
-from app.config import BASE_DIR, settings
+from app.config import BASE_DIR, IS_VERCEL, settings
 from app.models import TOPICS, VERDICT_INFO, Verdict
 from app.pipeline import InputError, Upload, check
-from app.services.local_sources import FEED_TTL_SECONDS, get_index
+from app.services import tts
+from app.services.local_sources import get_index
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("confere")
 
+if IS_VERCEL and not __import__("os").getenv("APP_SECRET"):
+    log.warning("APP_SECRET não definido: links de áudio podem falhar entre instâncias.")
 
-async def _feeds_loop() -> None:
-    index = get_index()
-    while True:
-        with contextlib.suppress(Exception):
-            await index.refresh_feeds(force=True)
-        await asyncio.sleep(FEED_TTL_SECONDS)
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    settings.audio_dir.mkdir(parents=True, exist_ok=True)
-    task = asyncio.create_task(_feeds_loop())
-    yield
-    task.cancel()
-
-
-app = FastAPI(title="Confere Recife", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="Confere Recife", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-settings.audio_dir.mkdir(parents=True, exist_ok=True)
-app.mount("/audio", StaticFiles(directory=settings.audio_dir), name="audio")
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 templates.env.globals.update(
@@ -128,6 +110,23 @@ async def sobre(request: Request):
     return templates.TemplateResponse(request, "sobre.html", {"page": "sobre"})
 
 
+@app.get("/fala")
+async def fala(t: str = Query(..., max_length=tts.MAX_TEXT_CHARS), s: str = Query(...)):
+    """Áudio (MP3) da resposta, gerado sob demanda. Só aceita textos assinados pelo servidor."""
+    if not settings.tts_enabled or not tts.verify(t, s):
+        return Response(status_code=403)
+    data = await tts.synthesize_mp3(t)
+    if data is None:
+        # O navegador cai para a voz própria (speechSynthesis) quando o áudio falha.
+        return Response(status_code=503, headers={"Retry-After": "30"})
+    return Response(
+        data,
+        media_type="audio/mpeg",
+        # Mesmo texto + assinatura = mesmo áudio: a CDN pode guardar por bastante tempo.
+        headers={"Cache-Control": "public, max-age=86400, s-maxage=604800, immutable"},
+    )
+
+
 @app.get("/status")
 async def status():
     """Mostra quais serviços estão configurados (útil antes da demo)."""
@@ -139,6 +138,8 @@ async def status():
             "transcricao_groq": bool(settings.groq_api_key),
             "google_fact_check": bool(settings.google_factcheck_key),
             "tts": settings.tts_enabled,
+            "vercel": IS_VERCEL,
+            "limite_upload_mb": settings.max_upload_mb,
             "modo_demo": settings.demo_mode,
             "avisos_locais": len(get_index().notices),
             "itens_rss": len(get_index()._feed_items),

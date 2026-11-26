@@ -43,7 +43,7 @@
     <div class="campo">
       <label for="arquivo">Ou envie um áudio do WhatsApp ou um print da mensagem</label>
       <p id="arquivo-dica" class="dica">Aceitamos áudio (por exemplo .ogg, .opus, .mp3) ou imagem (.jpg, .png). Tamanho máximo: {{ settings.max_upload_mb }} MB.</p>
-      <input type="file" id="arquivo" name="arquivo" accept="audio/*,image/*,.ogg,.opus,.oga,.m4a" aria-describedby="arquivo-dica">
+      <input type="file" id="arquivo" name="arquivo" accept="audio/*,image/*,.ogg,.opus,.oga,.m4a" aria-describedby="arquivo-dica" data-max-mb="{{ settings.max_upload_mb }}">
     </div>
 
     <div class="campo campo-checkbox" id="bloco-modo-voz" hidden>
