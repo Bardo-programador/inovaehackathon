@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{%- from "_icones.html" import icone -%}
+
+{% block title -%}
+{%- if result -%}Resultado: {{ result.info.label }} – Confere Recife
+{%- elif error -%}Erro ao verificar – Confere Recife
+{%- else -%}Verificar mensagem – Confere Recife{%- endif -%}
+{%- endblock %}
+
+{% block content %}
+{% if not result and not error %}
+<h1>Recebeu uma mensagem e ficou em dúvida?</h1>
+<p class="introducao">Escreva, grave ou envie a mensagem. Nós procuramos em fontes oficiais do Recife e em agências de checagem e respondemos em poucas palavras, por escrito e em áudio.</p>
+{% else %}
+<h1>Resultado da verificação</h1>
+{% endif %}
+
+<div id="area-resultado">
+  {% if result or error %}{% include "_resultado.html" %}{% endif %}
+</div>
+
+<section class="bloco-formulario" aria-labelledby="titulo-formulario">
+  <h2 id="titulo-formulario">{% if result or error %}Verificar outra mensagem{% else %}Verificar uma mensagem{% endif %}</h2>
+
+  <form id="form-verificar" method="post" action="/verificar" enctype="multipart/form-data">
+    <input type="hidden" name="origem" id="origem" value="formulario">
+
+    <div class="campo">
+      <label for="texto">Escreva ou cole a mensagem</label>
+      <p id="texto-dica" class="dica">Pode ser uma corrente, um aviso ou o que alguém falou num áudio. Exemplo: “estão dizendo que a barragem de Tapacurá rompeu”.</p>
+      <textarea id="texto" name="texto" rows="5" aria-describedby="texto-dica{% if error %} erro-envio{% endif %}"{% if error %} aria-invalid="true"{% endif %}>{{ texto or "" }}</textarea>
+    </div>
+
+    <div class="campo campo-microfone" id="bloco-microfone" hidden>
+      <p class="rotulo" id="rotulo-microfone">Ou fale a sua dúvida</p>
+      <p id="microfone-dica" class="dica">Toque uma vez para começar a gravar. Toque de novo para parar e verificar.</p>
+      <button type="button" id="botao-gravar" class="botao botao--secundario" aria-describedby="microfone-dica">
+        {{ icone("microfone") }}<span class="botao__texto">Gravar áudio</span>
+      </button>
+      <p id="estado-gravacao" class="estado" role="status"></p>
+    </div>
+
+    <div class="campo">
+      <label for="arquivo">Ou envie um áudio do WhatsApp ou um print da mensagem</label>
+      <p id="arquivo-dica" class="dica">Aceitamos áudio (por exemplo .ogg, .opus, .mp3) ou imagem (.jpg, .png). Tamanho máximo: {{ settings.max_upload_mb }} MB.</p>
+      <input type="file" id="arquivo" name="arquivo" accept="audio/*,image/*,.ogg,.opus,.oga,.m4a" aria-describedby="arquivo-dica">
+    </div>
+
+    <div class="campo campo-checkbox" id="bloco-modo-voz" hidden>
+      <input type="checkbox" id="modo-voz">
+      <label for="modo-voz">Modo voz: ler a resposta em voz alta assim que ela chegar</label>
+    </div>
+
+    <button type="submit" id="botao-verificar" class="botao botao--principal">Verificar</button>
+    <p id="estado-envio" class="estado" role="status"></p>
+  </form>
+</section>
+
+{% if not result and not error %}
+<section aria-labelledby="titulo-respostas">
+  <h2 id="titulo-respostas">Que respostas você pode receber</h2>
+  <ul class="lista-vereditos">
+    {% for v in Verdict %}
+    <li class="selo selo--{{ v.value }}">{{ icone(VERDICT_INFO[v].icon) }}<span><strong>{{ VERDICT_INFO[v].label }}:</strong> {{ VERDICT_INFO[v].short }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

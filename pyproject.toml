@@ -1,0 +1,26 @@
+[project]
+name = "confere-recife"
+version = "0.1.0"
+description = "Verificador de boatos do Recife por texto e áudio, com respostas simples e acessíveis (WCAG 2.1 A)."
+requires-python = ">=3.13"
+dependencies = [
+    "edge-tts>=7.3.1",
+    "fastapi>=0.165.0",
+    "feedparser>=6.0.14",
+    "groq>=1.7.0",
+    "httpx>=0.29.0",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.16.2",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

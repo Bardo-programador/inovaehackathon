@@ -1,0 +1,57 @@
+{%- from "_icones.html" import icone -%}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Confere Recife{% endblock %}</title>
+  <meta name="description" content="Confere Recife: verifique boatos sobre o Recife por texto ou áudio e receba uma resposta simples, com fontes oficiais.">
+  <link rel="stylesheet" href="/static/css/estilo.css">
+  <script>
+    try { if (localStorage.getItem("confere-contraste") === "1") document.documentElement.classList.add("alto-contraste"); } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="barra-acessibilidade">
+    <div class="limite barra-acessibilidade__conteudo">
+      <ul class="atalhos" aria-label="Atalhos de navegação">
+        <li><a href="#conteudo" accesskey="1">Ir para o conteúdo <span class="tecla">[1]</span></a></li>
+        <li><a href="#menu" accesskey="2">Ir para o menu <span class="tecla">[2]</span></a></li>
+        <li><a href="#rodape" accesskey="4">Ir para o rodapé <span class="tecla">[4]</span></a></li>
+      </ul>
+      <ul class="opcoes">
+        <li><a href="/acessibilidade">Acessibilidade</a></li>
+        <li><button type="button" id="botao-contraste" class="botao-link" aria-pressed="false" hidden>Alto contraste</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <header class="cabecalho">
+    <div class="limite">
+      <p class="marca"><a href="/">{{ icone("escudo") }}<span>Confere Recife</span></a></p>
+      <p class="marca__frase">Tire a dúvida antes de compartilhar.</p>
+    </div>
+    <nav id="menu" class="menu" aria-label="Menu principal">
+      <ul class="limite">
+        <li><a href="/" {% if page == "inicio" %}aria-current="page"{% endif %}>Verificar mensagem</a></li>
+        <li><a href="/radar" {% if page == "radar" %}aria-current="page"{% endif %}>Radar de boatos</a></li>
+        <li><a href="/sobre" {% if page == "sobre" %}aria-current="page"{% endif %}>Como funciona</a></li>
+        <li><a href="/acessibilidade" {% if page == "acessibilidade" %}aria-current="page"{% endif %}>Acessibilidade</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo" class="limite" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer id="rodape" class="rodape">
+    <div class="limite">
+      <p>Confere Recife não decide o que é verdade. Mostramos o que dizem órgãos oficiais e agências de checagem, com os links para você conferir.</p>
+      <p>Em emergência: Defesa Civil <a href="tel:199">199</a>, SAMU <a href="tel:192">192</a>, Bombeiros <a href="tel:193">193</a>, Polícia <a href="tel:190">190</a>.</p>
+      <p>Projeto de hackathon. Não guardamos seu nome, número nem áudio: só registramos o assunto do boato, de forma anônima, para o <a href="/radar">Radar de boatos</a>.</p>
+    </div>
+  </footer>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

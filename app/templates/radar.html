@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{%- from "_icones.html" import icone -%}
+{% block title %}Radar de boatos – Confere Recife{% endblock %}
+{% block content %}
+<h1>Radar de boatos do Recife</h1>
+<p class="introducao">Assuntos que mais chegaram para verificação. Serve para a prefeitura, a Defesa Civil e jornalistas saberem quais boatos precisam de resposta oficial. Os dados são anônimos: não guardamos quem perguntou.</p>
+
+{% if rows %}
+<div class="tabela-rolagem" role="region" aria-labelledby="legenda-radar" tabindex="0">
+<table class="tabela">
+  <caption id="legenda-radar">Boatos mais verificados, do mais frequente para o menos frequente</caption>
+  <thead>
+    <tr>
+      <th scope="col">Boato verificado</th>
+      <th scope="col">Assunto</th>
+      <th scope="col">Lugar</th>
+      <th scope="col">Último resultado</th>
+      <th scope="col">Vezes verificado</th>
+      <th scope="col">Última vez</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    {% set info = VERDICT_INFO[Verdict(r.verdict)] %}
+    <tr>
+      <th scope="row">{{ r.claim }}</th>
+      <td>{{ TOPICS.get(r.topic, r.topic) }}</td>
+      <td>{{ r.place or "Não informado" }}</td>
+      <td><span class="selo selo--{{ r.verdict }} selo--pequeno">{{ icone(info.icon) }}<span>{{ info.label }}</span></span></td>
+      <td>{{ r.count }}</td>
+      <td>{{ r.last_seen | data_br }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Ainda não há boatos registrados. Faça uma verificação na <a href="/">página inicial</a>.</p>
+{% endif %}
+{% endblock %}

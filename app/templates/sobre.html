@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Como funciona – Confere Recife{% endblock %}
+{% block content %}
+<h1>Como o Confere Recife funciona</h1>
+
+<h2>1. Você manda a mensagem</h2>
+<p>Pode escrever, falar no microfone, enviar um áudio do WhatsApp ou um print. Se for áudio, transformamos a fala em texto. Se for imagem, lemos o texto da imagem.</p>
+
+<h2>2. Encontramos o que precisa ser checado</h2>
+<p>Mensagens encaminhadas costumam ser longas e confusas. Separamos a informação principal, por exemplo: “a barragem de Tapacurá rompeu”.</p>
+
+<h2>3. Procuramos em fontes confiáveis</h2>
+<ul>
+  <li>Checagens já publicadas por agências de checagem de fatos, pela ferramenta Google Fact Check.</li>
+  <li>Avisos de órgãos oficiais do Recife e de Pernambuco, como a Prefeitura, a APAC, a Secretaria de Saúde e o Grande Recife.</li>
+</ul>
+
+<h2>4. Respondemos de forma simples</h2>
+<p>Você recebe um de quatro resultados, sempre com o nome e o link das fontes:</p>
+<dl class="definicoes">
+  {% for v in Verdict %}
+  <dt>{{ VERDICT_INFO[v].label }}</dt>
+  <dd>{{ VERDICT_INFO[v].short }}</dd>
+  {% endfor %}
+</dl>
+<p>Quando não encontramos fonte, dizemos isso com clareza. Nós não somos “juízes da verdade”: a inteligência artificial só resume o que as fontes dizem, e o sistema não permite um resultado de “confirmado” ou “falso” sem fonte.</p>
+
+<h2>Privacidade</h2>
+<p>Não pedimos cadastro. Não guardamos seu nome, telefone, nem o áudio enviado. Guardamos apenas o assunto do boato, de forma anônima, para o Radar de boatos.</p>
+{% endblock %}

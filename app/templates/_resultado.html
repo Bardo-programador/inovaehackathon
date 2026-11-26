@@ -1,0 +1,83 @@
+{%- from "_icones.html" import icone -%}
+{%- if error -%}
+<div class="alerta-erro" id="erro-envio">
+  <h2 id="resultado-titulo" tabindex="-1">Não foi possível verificar</h2>
+  <p>{{ error }}</p>
+</div>
+{%- elif result -%}
+{%- set v = result.verdict.value -%}
+<article class="cartao cartao--{{ v }}" aria-labelledby="resultado-titulo" data-titulo-pagina="Resultado: {{ result.info.label }} – Confere Recife">
+  <h2 id="resultado-titulo" tabindex="-1" class="cartao__veredito">
+    {{ icone(result.info.icon, "icone icone--grande") }}<span>Resultado: {{ result.info.label }}</span>
+  </h2>
+  <p class="cartao__manchete">{{ result.headline }}</p>
+  {% if result.summary %}<p>{{ result.summary }}</p>{% endif %}
+  {% if result.what_to_do %}<p class="cartao__acao"><strong>O que fazer:</strong> {{ result.what_to_do }}</p>{% endif %}
+
+  <div class="player" data-audio="{{ result.audio_url or '' }}">
+    <p class="player__titulo">{{ icone("alto-falante") }}<span>Ouvir a resposta</span></p>
+    {% if result.audio_url %}
+    <audio class="player__nativo" controls preload="none" src="{{ result.audio_url }}">
+      <a href="{{ result.audio_url }}">Baixar o áudio da resposta</a>
+    </audio>
+    {% endif %}
+    <div class="player__controles" hidden>
+      <button type="button" class="botao botao--secundario" data-acao="tocar">Ouvir</button>
+      <button type="button" class="botao botao--secundario" data-acao="repetir">Ouvir do começo</button>
+      <fieldset class="player__velocidade">
+        <legend>Velocidade da fala</legend>
+        <span class="opcao"><input type="radio" name="velocidade" id="vel-08" value="0.8"><label for="vel-08">Mais devagar (0,8x)</label></span>
+        <span class="opcao"><input type="radio" name="velocidade" id="vel-10" value="1" checked><label for="vel-10">Normal (1x)</label></span>
+        <span class="opcao"><input type="radio" name="velocidade" id="vel-125" value="1.25"><label for="vel-125">Mais rápido (1,25x)</label></span>
+      </fieldset>
+      <p class="estado player__estado" role="status"></p>
+    </div>
+    <p class="player__texto" hidden>{{ result.spoken_text }}</p>
+  </div>
+
+  <h3>Fontes consultadas</h3>
+  {% if result.sources %}
+  <ol class="fontes">
+    {% for s in result.sources %}
+    <li>
+      <a href="{{ s.url }}">{{ s.title }}</a>
+      <span class="fonte__meta">
+        {{ s.publisher }}{% if s.kind == "factcheck" %} (agência de checagem){% elif s.kind == "oficial" %} (fonte oficial){% else %} (imprensa local){% endif %}
+        {%- if s.date %}, publicado em {{ s.date | data_br }}{% endif %}.
+        {%- if s.rating %} Classificação do checador: “{{ s.rating }}”.{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>Não encontramos nenhuma fonte oficial nem checagem sobre este assunto.</p>
+  {% endif %}
+
+  {% set canais = (result.claim.topic and get_channels(result.claim.topic)) or [] %}
+  {% if canais %}
+  <h3>Onde se informar sobre {{ TOPICS.get(result.claim.topic, "este assunto") | lower }}</h3>
+  <ul class="canais">
+    {% for c in canais %}
+    <li>{% if c.url %}<a href="{{ c.url }}">{{ c.nome }}</a>{% else %}{{ c.nome }}: <a href="tel:{{ c.telefone }}">ligue {{ c.telefone }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <details class="detalhes">
+    <summary>{% if result.input_kind == "audio" %}Ver o texto do áudio e o que entendemos{% elif result.input_kind == "imagem" %}Ver o texto da imagem e o que entendemos{% else %}Ver o que entendemos da mensagem{% endif %}</summary>
+    {% if result.transcript %}
+    <h4>{% if result.input_kind == "audio" %}Transcrição do áudio{% else %}Texto lido na imagem{% endif %}</h4>
+    <p class="transcricao">{{ result.transcript }}</p>
+    {% endif %}
+    <h4>Alegação verificada</h4>
+    <p>{{ result.claim.claim }}</p>
+    {% if result.claim.place %}<p>Lugar citado: {{ result.claim.place }}.</p>{% endif %}
+    <p>Assunto: {{ TOPICS.get(result.claim.topic, "Outros assuntos") }}.</p>
+  </details>
+
+  {% if result.notes %}
+  <ul class="avisos-tecnicos">{% for n in result.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="cartao__aviso">Esta resposta foi montada automaticamente a partir das fontes acima. Confira os links antes de tomar decisões importantes.</p>
+</article>
+{%- endif -%}

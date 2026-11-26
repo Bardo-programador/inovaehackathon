@@ -1,0 +1,108 @@
+{
+  "_leia_me": "Fontes locais do Recife. 'avisos' com exemplo=true são DADOS DE DEMONSTRAÇÃO: troque por avisos oficiais reais (copie título, data e link da fonte original) e mude exemplo para false. 'feeds' são RSS testados em 26/11/2026.",
+  "canais_oficiais": {
+    "chuva_enchente": [
+      {"nome": "APAC – Agência Pernambucana de Águas e Clima (previsão e alertas)", "url": "https://www.apac.pe.gov.br/"},
+      {"nome": "Prefeitura do Recife", "url": "https://www.recife.pe.gov.br/"},
+      {"nome": "Defesa Civil – emergência", "telefone": "199"}
+    ],
+    "saude": [
+      {"nome": "Secretaria de Saúde de Pernambuco", "url": "https://portal.saude.pe.gov.br/"},
+      {"nome": "Ministério da Saúde", "url": "https://www.gov.br/saude/pt-br"},
+      {"nome": "Disque Saúde", "telefone": "136"}
+    ],
+    "transporte": [
+      {"nome": "Grande Recife Consórcio de Transporte", "url": "https://www.granderecife.pe.gov.br/"},
+      {"nome": "Prefeitura do Recife", "url": "https://www.recife.pe.gov.br/"}
+    ],
+    "golpe": [
+      {"nome": "Procon Pernambuco", "url": "https://www.procon.pe.gov.br/"},
+      {"nome": "Polícia Civil de Pernambuco", "url": "https://www.pc.pe.gov.br/"},
+      {"nome": "Polícia Militar – emergência", "telefone": "190"}
+    ],
+    "servicos_publicos": [
+      {"nome": "Prefeitura do Recife", "url": "https://www.recife.pe.gov.br/"}
+    ],
+    "seguranca": [
+      {"nome": "Polícia Civil de Pernambuco", "url": "https://www.pc.pe.gov.br/"},
+      {"nome": "Polícia Militar – emergência", "telefone": "190"}
+    ],
+    "outro": [
+      {"nome": "Prefeitura do Recife", "url": "https://www.recife.pe.gov.br/"},
+      {"nome": "Agência Lupa (checagem de fatos)", "url": "https://www.agencialupa.org/"},
+      {"nome": "Aos Fatos (checagem de fatos)", "url": "https://www.aosfatos.org/"}
+    ]
+  },
+  "feeds": [
+    {"id": "sespe", "publisher": "Secretaria de Saúde de Pernambuco", "url": "https://portal.saude.pe.gov.br/feed/", "topic": "saude", "kind": "oficial"},
+    {"id": "lupa", "publisher": "Agência Lupa", "url": "https://www.agencialupa.org/feed/", "topic": "outro", "kind": "factcheck"}
+  ],
+  "avisos": [
+    {
+      "id": "loc1",
+      "exemplo": true,
+      "publisher": "APAC – Agência Pernambucana de Águas e Clima",
+      "title": "Alerta de chuvas moderadas a fortes para a Região Metropolitana do Recife",
+      "url": "https://www.apac.pe.gov.br/",
+      "date": "2026-11-25",
+      "topic": "chuva_enchente",
+      "keywords": ["chuva", "alerta", "temporal", "alagamento", "enchente", "apac"],
+      "text": "A APAC emitiu alerta de chuvas moderadas a fortes para as próximas 24 horas na Região Metropolitana do Recife. Evite áreas de alagamento e encostas. Em emergência, ligue 199."
+    },
+    {
+      "id": "loc2",
+      "exemplo": true,
+      "publisher": "Defesa Civil de Pernambuco",
+      "title": "Barragem de Tapacurá opera normalmente e não há risco de rompimento",
+      "url": "https://www.apac.pe.gov.br/",
+      "date": "2026-11-25",
+      "topic": "chuva_enchente",
+      "keywords": ["barragem", "tapacura", "rompeu", "rompimento", "estourou", "varzea", "evacuar", "sair de casa"],
+      "text": "A barragem de Tapacurá está sendo monitorada e opera dentro da normalidade. Não há ordem de evacuação para a Várzea ou outros bairros. Áudios dizendo que a barragem rompeu são falsos."
+    },
+    {
+      "id": "loc3",
+      "exemplo": true,
+      "publisher": "Secretaria de Saúde do Recife",
+      "title": "Vacinação contra a gripe segue nos postos de saúde até 20 de dezembro",
+      "url": "https://www.recife.pe.gov.br/",
+      "date": "2026-11-20",
+      "topic": "saude",
+      "keywords": ["vacina", "vacinacao", "gripe", "influenza", "posto", "campanha"],
+      "text": "A vacina contra a gripe está disponível de graça nos postos de saúde do Recife até 20 de dezembro, para pessoas a partir de 6 meses de idade. Leve documento com foto."
+    },
+    {
+      "id": "loc4",
+      "exemplo": true,
+      "publisher": "Grande Recife Consórcio de Transporte",
+      "title": "Linhas de ônibus da Avenida Caxangá têm desvio por obras neste fim de semana",
+      "url": "https://www.granderecife.pe.gov.br/",
+      "date": "2026-11-24",
+      "topic": "transporte",
+      "keywords": ["onibus", "linha", "desvio", "caxanga", "obra", "itinerario", "brt", "parada"],
+      "text": "Neste sábado e domingo, linhas que passam pela Avenida Caxangá fazem desvio por causa de obras. As paradas provisórias estão sinalizadas. As linhas não foram canceladas."
+    },
+    {
+      "id": "loc5",
+      "exemplo": true,
+      "publisher": "Prefeitura do Recife",
+      "title": "Prefeitura não cobra taxa por WhatsApp para cadastro em benefícios",
+      "url": "https://www.recife.pe.gov.br/",
+      "date": "2026-10-10",
+      "topic": "golpe",
+      "keywords": ["pix", "taxa", "whatsapp", "cadastro", "beneficio", "auxilio", "link", "golpe", "pagar", "bolsa"],
+      "text": "A Prefeitura do Recife não pede pagamento, Pix ou dados bancários por WhatsApp para cadastro em programas sociais. Mensagens assim são golpe. O cadastro é feito só em canais oficiais."
+    },
+    {
+      "id": "loc6",
+      "exemplo": true,
+      "publisher": "Secretaria de Saúde do Recife",
+      "title": "Mutirão de vacinação em shopping aconteceu em maio e já terminou",
+      "url": "https://www.recife.pe.gov.br/",
+      "date": "2026-05-12",
+      "topic": "saude",
+      "keywords": ["mutirao", "shopping", "vacina", "vacinacao", "sabado"],
+      "text": "O mutirão de vacinação em shoppings do Recife aconteceu nos dias 10 e 11 de maio de 2026. A ação terminou. Hoje a vacinação acontece nos postos de saúde."
+    }
+  ]
+}
